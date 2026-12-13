@@ -7,10 +7,8 @@
   - 2026-12-12: 別のプロジェクトの TODO から、このリポジトリに移した
   - 残っているもの: qBittorrent の本体と、`HKCU` の `AppCompatFlags\Layers` の `qbittorrent.exe` = `~ ARM64SAFEEMULATION`（効かなかった設定）。アプリができたら、関連付けの置き換えと合わせて片付ける
   - 2026-12-12: Step 1（作りを決める）が完了。Tauri + librqbit の、Windows の Arm64 の exe にする。設計は [design-app.md](docs/plans/design-app.md)
-  - [ ] Step 2: Tauri + librqbit の exe を作る
-    - [ ] WSL からビルドした最小の exe が、Windows の Arm64 で窓を出すのを確かめる（リンクと実行。確かめたのは `cargo check` まで）
-    - [ ] librqbit の API を確かめる（追加のあとのファイルの選択、完了で一時停止、Session の保存と再開）
-    - [ ] 追加・一覧（サイズ・完了日）・一時停止/再開・再生・削除（既定でファイルも消す）・ファイルの選択・保存先を開く・ファイルが無いときの表示・設定を作る
-    - [ ] 窓を閉じてもトレイに残る動きを作る
+  - [~] Step 2: Tauri + librqbit の exe を作る
+    - 2026-12-12: 本体（`src-tauri/`）と画面（`ui/`）を書いた。WSL からのビルド（`scripts/build.sh`）、エンジンの試験（`cargo test`、同じ PC の中だけでやりとりする）が通る。Windows の Arm64 で、窓が出ること、窓を閉じてもプロセスが残ること、VLC の自動検出を確かめた
+    - [ ] Windows の実機で、行のある状態の画面と操作（追加・一時停止/再開・再生・ファイルの選択・保存先を開く・削除・設定・トレイのメニュー）を一通り確かめる（確かめたのは、空の一覧の画面まで）
   - [ ] Step 3: `magnet:` と `.torrent` の関連付けを、アプリが `HKCU` に登録する。動いているアプリへ引数を渡す（exe は 1 つだけ動かす）
   - [ ] Step 4: Ubuntu の ISO で通して確かめ、qBittorrent と残った設定を片付ける

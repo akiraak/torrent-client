@@ -21,7 +21,7 @@ Arm64 の Windows の PC で使う、自分用の BitTorrent のダウンロー�
 
 2026-12-09 の調査のときの案（WSL の常駐、`python3-libtorrent`、ブラウザーの画面）は、やめた。調べた内容は `docs/plans/build-torrent-client.md` に残してある。
 
-まだ確かめていないこと（2026-12-12）: Tauri と librqbit は Windows の Arm64 向けに `cargo check` が通るところまで。リンクと実行、librqbit の API（追加のあとのファイルの選択、完了で一時停止、保存と再開）は、作り始めるときに確かめる。だめなら、その項目だけ決め直す。
+いまの状態（2026-12-12）: 本体（`src-tauri/`）と画面（`ui/`）がある。ビルドは `scripts/build.sh`（Tauri の CLI と Node は使わない）、試験は `cd src-tauri && cargo test`。関連付け（Step 3）と、Windows の実機での通しの確認（Step 4）は、まだ。
 
 公開しない情報（PC の名前、ほかの非公開のプロジェクトとの関係）は、`CLAUDE.local.md` に書く。git に入れないので、PC ごとに置く。
 

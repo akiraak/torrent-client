@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>torrent-client</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <form id="add-form">
+    <input id="magnet" type="text" placeholder="magnet のリンクを貼り付け" autocomplete="off" spellcheck="false">
+    <button type="submit">追加</button>
+    <button type="button" id="pick-torrent">.torrent を選ぶ</button>
+  </form>
+  <button type="button" id="open-settings">設定</button>
+</header>
+
+<main>
+  <table id="list">
+    <thead>
+      <tr>
+        <th class="name">名前</th>
+        <th class="num">サイズ</th>
+        <th class="progress">進み具合</th>
+        <th class="num">速度</th>
+        <th class="num">残り</th>
+        <th>完了日</th>
+        <th>状態</th>
+        <th class="actions">操作</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p id="empty" hidden>まだ何もありません。magnet のリンクを貼るか、.torrent のファイルをこの窓に落としてください。</p>
+</main>
+
+<footer>
+  <span id="summary"></span>
+  <span id="message" role="status"></span>
+</footer>
+
+<dialog id="delete-dialog">
+  <form method="dialog">
+    <h2>削除</h2>
+    <p id="delete-name"></p>
+    <p id="delete-note">一覧から外し、落としたファイルも消します。</p>
+    <label><input type="checkbox" id="keep-files"> ファイルを残す</label>
+    <menu>
+      <button value="cancel">やめる</button>
+      <button value="ok" id="delete-ok" class="danger">削除</button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog id="files-dialog">
+  <form method="dialog">
+    <h2 id="files-title">ファイル</h2>
+    <div id="files-tools">
+      <button type="button" id="files-all">全部選ぶ</button>
+      <button type="button" id="files-none">全部外す</button>
+      <button type="button" id="play-all">全部を再生</button>
+    </div>
+    <div id="files-scroll">
+      <table id="files">
+        <tbody id="file-rows"></tbody>
+      </table>
+    </div>
+    <menu>
+      <button value="cancel">閉じる</button>
+      <button value="ok" id="files-ok">選び方を保存</button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog id="settings-dialog">
+  <form method="dialog">
+    <h2>設定</h2>
+    <label for="download-dir">保存先</label>
+    <div class="field">
+      <input id="download-dir" type="text" spellcheck="false">
+      <button type="button" id="pick-download-dir">選ぶ</button>
+    </div>
+    <p class="hint" id="download-dir-hint"></p>
+
+    <label for="player-exe">再生に使うアプリ</label>
+    <div class="field">
+      <input id="player-exe" type="text" spellcheck="false" placeholder="空なら Windows の既定のアプリ">
+      <button type="button" id="pick-player-exe">選ぶ</button>
+    </div>
+    <p class="hint" id="player-exe-hint"></p>
+
+    <menu>
+      <button value="cancel">やめる</button>
+      <button value="ok" id="settings-ok">保存</button>
+    </menu>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -24,3 +24,6 @@ target/
 # OS・エディタの作るファイル
 .DS_Store
 Thumbs.db
+
+# Tauri がビルドのたびに作るファイル
+src-tauri/gen/
