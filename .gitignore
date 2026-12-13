@@ -1,0 +1,26 @@
+# 鍵・マシンごとの値
+.env
+.env.*
+!.env.example
+CLAUDE.local.md
+
+# 落としたファイル・torrent・途中の状態。リポジトリに入れない
+downloads/
+*.torrent
+*.fastresume
+state/
+logs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# ビルドの途中のファイル
+node_modules/
+dist/
+target/
+
+# OS・エディタの作るファイル
+.DS_Store
+Thumbs.db
