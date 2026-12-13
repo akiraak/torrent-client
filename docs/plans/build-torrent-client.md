@@ -2,6 +2,8 @@
 
 2026-12-09 に調べ、2026-12-12 にこのリポジトリへ移した。
 
+**2026-12-12 の設計（[design-app.md](design-app.md)）で、作りを変えた: Tauri + librqbit の、Windows の Arm64 でそのまま動く exe にする。** 下の「結論」「作るとしたら（案）」「気を付ける点」の、WSL の常駐・`python3-libtorrent`・ブラウザーの画面の話は 2026-12-09 の時点の案で、そのまま残してある。Step は設計に合わせて直した。
+
 ## 目的・背景
 
 2026-12-09、利用者の依頼。Arm64 の Windows の PC で、qBittorrent 5.3.1（x64 版、エミュレーション）が、torrent の追加やダウンロードの完了のあとに固まる。エミュレーションの設定を変えても直らなかった。Arm64 の Windows でそのまま動くクライアントが見当たらないので、自分で作る。
@@ -61,7 +63,7 @@
 
 **決定（2026-12-09、利用者）: 自前で実装する。qBittorrent を直すのはやめた。**
 
-1. 作りを決める（エンジン、画面、完了の知らせ方、シードをどうするか）
-2. `python3-libtorrent` を入れ（sudo は利用者）、追加・一覧・一時停止・削除ができる常駐と画面を作る
-3. Windows の `magnet:` と `.torrent` の関連付けから、WSL の常駐へ渡す
+1. 作りを決める（[design-app.md](design-app.md)）
+2. Tauri + librqbit の exe を作る。まず、WSL からビルドした最小の exe が Windows の Arm64 で動くのを確かめ、続けて、追加・一覧・一時停止/再開・削除・ファイルの選択・保存先を開く・設定・トレイを作る
+3. `magnet:` と `.torrent` の関連付けを、アプリが `HKCU` に登録する。動いているアプリへ引数を渡す
 4. Ubuntu の ISO で通して確かめ、qBittorrent と、残った設定（`HKCU` の `AppCompatFlags\Layers` の `qbittorrent.exe` = `~ ARM64SAFEEMULATION`）を片付ける
