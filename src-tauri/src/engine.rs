@@ -189,6 +189,8 @@ impl Engine {
                 let stats = h.stats();
                 let state = match stats.state {
                     TorrentStatsState::Error => "error",
+                    // 確認の途中で一時停止したものは、確認が止まっている。「再開」で続きから確認する
+                    TorrentStatsState::Initializing { paused: true } => "paused",
                     TorrentStatsState::Initializing { .. } => "checking",
                     _ if stats.finished && missing.contains(&key) => "missing",
                     _ if stats.finished => "completed",
