@@ -1,6 +1,8 @@
 // リリースのビルドでは、コンソールの窓を出さない
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(windows)]
+mod assoc;
 mod commands;
 mod engine;
 mod settings;
@@ -10,7 +12,7 @@ use std::sync::Mutex;
 
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, WindowEvent};
 
 use commands::AppState;
 use engine::Engine;
@@ -32,8 +34,33 @@ fn quit(app: &AppHandle) {
     app.exit(0);
 }
 
+/// 起動のときの引数（関連付けから渡る magnet のリンクや `.torrent` のパス）を足す。確認なしで、すぐ落とし始める。
+fn add_from_args(app: &AppHandle, args: impl IntoIterator<Item = String>) {
+    let Some(state) = app.try_state::<AppState>() else {
+        return;
+    };
+    for arg in args {
+        let lower = arg.to_ascii_lowercase();
+        let result = if lower.starts_with("magnet:") {
+            state.engine.add_url(arg)
+        } else if lower.ends_with(".torrent") {
+            commands::add_torrent_path(&state.engine, std::path::Path::new(&arg))
+        } else {
+            continue;
+        };
+        if let Err(e) = result {
+            let _ = app.emit("notice", format!("{e:#}"));
+        }
+    }
+}
+
 fn main() {
     tauri::Builder::default()
+        // 最初に登録する。すでに動いていたら、引数を動いているほうに渡して、こちらは終わる
+        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            add_from_args(app, argv.into_iter().skip(1));
+            show_main_window(app);
+        }))
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
@@ -57,6 +84,7 @@ fn main() {
                 default_download_dir,
                 settings: Mutex::new(settings),
             });
+            add_from_args(app.handle(), std::env::args().skip(1));
 
             // トレイ。窓を閉じても、ここに残って落とし続ける。
             let open = MenuItem::with_id(app, "open", "開く", true, None::<&str>)?;
@@ -108,6 +136,9 @@ fn main() {
             commands::set_settings,
             commands::pick_folder,
             commands::pick_exe,
+            commands::register_assoc,
+            commands::unregister_assoc,
+            commands::open_default_apps,
         ])
         .run(tauri::generate_context!())
         .expect("アプリを起動できなかった");

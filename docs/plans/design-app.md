@@ -158,6 +158,20 @@ ui/                 画面（ビルドの道具なし）
 2. librqbit 9.1.0 の API で、追加のあとのファイルの選び直し、完了で一時停止、保存して再開、ができる。試験は `src-tauri/src/engine/tests.rs`（自分で作った小さな torrent を、同じ PC の中の 2 つのセッションでやりとりする。外のネットワークには出ない）
 3. 窓を閉じてもプロセスが残る。VLC は、レジストリの `App Paths\vlc.exe` から見つかる
 
+### Step 3 で作ったもの（2026-12-13）
+
+- **登録で書く場所**（どれも `HKCU` の下。管理者の権限は要らない）
+  - `Software\Classes\torrent-client.torrent`、`Software\Classes\torrent-client.magnet`: このアプリの ProgID（コマンドは `"exe" "%1"`）
+  - `Software\Classes\.torrent`: `OpenWithProgids` に足す。既定の値が空のときだけ、このアプリにする
+  - `Software\Classes\magnet`: キーが無いときだけ作り、このアプリが作った印を付ける。ほかのアプリが作ったキーは変えない
+  - `Software\torrent-client\Capabilities` と `Software\RegisteredApplications`: Windows の「既定のアプリ」の一覧に出すため
+- **解除**は、上で書いたものだけを消す。ほかのアプリの設定は残る
+- **Windows が利用者の選択（`UserChoice`）を持っているとき**は、そちらが勝ち、アプリからは変えられない。設定の画面に「このアプリで開く / ほかのアプリか、未設定」を出し、Windows の「既定のアプリ」を開くボタンを置いた
+- **登録は exe の場所を指す。** exe を別の場所に動かしたら、「登録し直す」を押す
+- **受け渡し**: `tauri-plugin-single-instance` で exe を 1 つだけ動かす。あとから開いたほうの引数（`magnet:` で始まるもの、`.torrent` で終わるパス）を、動いているほうが受けて追加し、窓を前に出す。起動のときの引数も同じに扱う。足せなかったときは、画面の下にメッセージを出す
+- **確かめたこと**: 登録と解除の試験（`cargo xwin test` で作った exe を Windows で動かす。`HKCU` の試験用の場所に書いて消す）。エンジンの試験も、同じ exe で Windows の上（NTFS）で通った。2 つ目の exe を引数つきで開くと、すぐ終わり、1 つ目の一覧に出る
+- **まだ確かめていないこと**: 利用者の `HKCU` への実際の登録と、ブラウザーからの受け渡し
+
 ### 設計から変えたところ（2026-12-12、作りながら）
 
 - **magnet の追加は、情報の取得が済むまで「情報の取得中」の行として出す。** librqbit の追加の関数は、magnet の中身（名前やファイルの一覧）が取れるまで戻らないので、アプリの側で仮の行を持つ。この行でできるのは削除だけ

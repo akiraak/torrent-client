@@ -8,7 +8,7 @@ Windows の Arm64 でそのまま動く exe が 1 個。Tauri 2 の本体（Rust
 - `ui/`: 画面
 - [設計](docs/plans/design-app.md)、[全体のプラン](docs/plans/build-torrent-client.md)
 
-いまできること: 追加（magnet、`.torrent`）、一覧、一時停止 / 再開、再生、ファイルの選択、保存先を開く、削除、設定、トレイへの常駐。`magnet:` と `.torrent` の関連付けは、これから作る。
+いまできること: 追加（magnet、`.torrent`）、一覧、一時停止 / 再開、再生、ファイルの選択、保存先を開く、削除、設定、トレイへの常駐。`magnet:` と `.torrent` の関連付けは、設定の画面の「登録」で、アプリが `HKCU` に書く（「解除」で消す）。
 
 ## ビルド
 

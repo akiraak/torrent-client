@@ -11,6 +11,8 @@ tauri-build = { version = "2", features = [] }
 # custom-protocol: 画面（ui/）を exe に埋め込む。tauri の CLI を使わずに cargo だけでビルドするので、ここで有効にする
 tauri = { version = "2", features = ["custom-protocol", "tray-icon"] }
 tauri-plugin-dialog = "2"
+# exe を 1 つだけ動かし、あとから開いたほうの引数（magnet、.torrent）を、動いているほうに渡す
+tauri-plugin-single-instance = "2"
 librqbit = "9.1.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -19,6 +21,7 @@ tokio = { version = "1", features = ["rt", "time", "macros"] }
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.56"
+windows-sys = { version = "0.61", features = ["Win32_UI_Shell"] }
 
 [dev-dependencies]
 tempfile = "3"

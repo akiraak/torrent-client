@@ -330,7 +330,32 @@ function showSettings(s) {
     ? "このアプリが見つかりません。再生は Windows の既定のアプリで開きます。"
     : "";
   $("player-exe-hint").classList.toggle("warn", s.player_exe_missing);
+  showAssoc(s.assoc);
 }
+
+// 関連付け。ボタンは、押したときにすぐ効く（「保存」を待たない）
+function showAssoc(a) {
+  $("assoc-register").textContent = a.registered ? "登録し直す" : "登録";
+  $("assoc-unregister").disabled = !a.registered;
+  $("assoc-open-settings").disabled = !a.registered;
+  const mark = (ok) => (ok ? "このアプリで開く" : "ほかのアプリか、未設定");
+  const needsChoice = a.registered && !(a.magnet_default && a.torrent_default);
+  $("assoc-hint").textContent = !a.registered
+    ? "登録すると、ブラウザーで magnet のリンクや .torrent を開いたときに、このアプリが受け取ってすぐ落とし始めます。"
+    : `magnet: ${mark(a.magnet_default)} / .torrent: ${mark(a.torrent_default)}` +
+      (needsChoice ? "。Windows の「既定のアプリ」で、このアプリを選んでください。" : "");
+  $("assoc-hint").classList.toggle("warn", needsChoice);
+}
+
+$("assoc-register").addEventListener("click", async () => {
+  showAssoc((await call("register_assoc")).assoc);
+});
+
+$("assoc-unregister").addEventListener("click", async () => {
+  showAssoc((await call("unregister_assoc")).assoc);
+});
+
+$("assoc-open-settings").addEventListener("click", () => call("open_default_apps"));
 
 $("open-settings").addEventListener("click", async () => {
   showSettings(await call("get_settings"));
@@ -359,6 +384,9 @@ $("settings-dialog").addEventListener("close", async () => {
 });
 
 // ---- 起動 ----
+
+// 関連付けから渡されたものを足せなかったとき
+listen("notice", (ev) => showMessage(String(ev.payload)));
 
 refresh();
 setInterval(refresh, 1000);

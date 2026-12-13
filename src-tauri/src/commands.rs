@@ -161,6 +161,34 @@ pub struct SettingsView {
     active_download_dir: String,
     player_exe: String,
     player_exe_missing: bool,
+    /// 関連付けの状態
+    assoc: AssocStatus,
+}
+
+/// `magnet:` と `.torrent` の関連付けの状態。
+#[derive(Serialize, Default)]
+pub struct AssocStatus {
+    registered: bool,
+    magnet_default: bool,
+    torrent_default: bool,
+}
+
+#[cfg(windows)]
+fn assoc_status() -> AssocStatus {
+    let Ok(exe) = std::env::current_exe() else {
+        return AssocStatus::default();
+    };
+    let s = crate::assoc::Assoc::user().status(&exe);
+    AssocStatus {
+        registered: s.registered,
+        magnet_default: s.magnet_default,
+        torrent_default: s.torrent_default,
+    }
+}
+
+#[cfg(not(windows))]
+fn assoc_status() -> AssocStatus {
+    AssocStatus::default()
 }
 
 fn view(state: &AppState) -> SettingsView {
@@ -172,6 +200,7 @@ fn view(state: &AppState) -> SettingsView {
         active_download_dir: state.active_download_dir.to_string_lossy().into_owned(),
         player_exe_missing: !player.is_empty() && !Path::new(&player).is_file(),
         player_exe: player,
+        assoc: assoc_status(),
     }
 }
 
@@ -199,6 +228,48 @@ pub fn set_settings(
         s.save(&state.data_dir).map_err(err)?;
     }
     Ok(view(&state))
+}
+
+/// `magnet:` と `.torrent` の関連付けを、いまの exe で `HKCU` に登録する。
+#[tauri::command]
+pub fn register_assoc(state: State<'_, AppState>) -> CmdResult<SettingsView> {
+    #[cfg(windows)]
+    {
+        let exe = std::env::current_exe().map_err(err)?;
+        crate::assoc::Assoc::user().register(&exe).map_err(err)?;
+        crate::assoc::notify_shell();
+        Ok(view(&state))
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = state;
+        Err("関連付けは Windows だけ".into())
+    }
+}
+
+#[tauri::command]
+pub fn unregister_assoc(state: State<'_, AppState>) -> CmdResult<SettingsView> {
+    #[cfg(windows)]
+    {
+        crate::assoc::Assoc::user().unregister().map_err(err)?;
+        crate::assoc::notify_shell();
+        Ok(view(&state))
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = state;
+        Err("関連付けは Windows だけ".into())
+    }
+}
+
+/// Windows の「既定のアプリ」の、このアプリのページを開く。
+#[tauri::command]
+pub fn open_default_apps() -> CmdResult<()> {
+    Command::new("explorer.exe")
+        .arg("ms-settings:defaultapps?registeredAppUser=torrent-client")
+        .spawn()
+        .map(|_| ())
+        .map_err(err)
 }
 
 #[tauri::command]

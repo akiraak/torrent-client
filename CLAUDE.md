@@ -21,7 +21,7 @@ Arm64 の Windows の PC で使う、自分用の BitTorrent のダウンロー�
 
 2026-12-09 の調査のときの案（WSL の常駐、`python3-libtorrent`、ブラウザーの画面）は、やめた。調べた内容は `docs/plans/build-torrent-client.md` に残してある。
 
-いまの状態（2026-12-12）: 本体（`src-tauri/`）と画面（`ui/`）がある。ビルドは `scripts/build.sh`（Tauri の CLI と Node は使わない）、試験は `cd src-tauri && cargo test`。関連付け（Step 3）と、Windows の実機での通しの確認（Step 4）は、まだ。
+いまの状態（2026-12-13）: 本体（`src-tauri/`）と画面（`ui/`）がある。ビルドは `scripts/build.sh`（Tauri の CLI と Node は使わない）、試験は `cd src-tauri && cargo test`（関連付けの試験は Windows だけ。`cargo xwin test --no-run --target aarch64-pc-windows-msvc` で作った exe を Windows で動かす）。関連付け（Step 3）は書いた。Windows の実機での確認（登録、行のある状態の操作、Step 4 の通し）は、まだ。
 
 公開しない情報（PC の名前、ほかの非公開のプロジェクトとの関係）は、`CLAUDE.local.md` に書く。git に入れないので、PC ごとに置く。
 

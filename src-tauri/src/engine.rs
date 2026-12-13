@@ -65,6 +65,8 @@ struct Pending {
 
 pub struct Engine {
     session: Arc<Session>,
+    /// タスクを起動する先。command やトレイ、関連付けからの呼び出しは、ランタイムの外のスレッドから来る
+    rt: tokio::runtime::Handle,
     meta_path: PathBuf,
     meta: Mutex<Meta>,
     pending: Mutex<Vec<Pending>>,
@@ -109,6 +111,7 @@ impl Engine {
             .unwrap_or_default();
         let engine = Arc::new(Self {
             session,
+            rt: tokio::runtime::Handle::current(),
             meta_path,
             meta: Mutex::new(meta),
             pending: Mutex::new(Vec::new()),
@@ -267,7 +270,7 @@ impl Engine {
         let task_key = key.clone();
         // タスクが先に終わっても取りこぼさないよう、ロックを持ったまま起動して登録する
         let mut pending = self.pending.lock().unwrap();
-        let task = tokio::spawn(async move {
+        let task = self.rt.spawn(async move {
             let add = match source {
                 AddSource::Url(u) => AddTorrent::from_url(u),
                 AddSource::Bytes(b) => AddTorrent::from_bytes(b),

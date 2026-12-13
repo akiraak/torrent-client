@@ -265,7 +265,13 @@ async fn pause_resume_and_pending_error() {
     assert_eq!(engine.file_path(&key, 0).unwrap(), dl.join("one.bin"));
 
     // 壊れた中身を足すと、エラーの行として残り、削除で消せる
-    engine.add_torrent_bytes("broken".into(), b"not a torrent".to_vec());
+    // 画面の command や関連付けからの呼び出しと同じく、ランタイムの外のスレッドから足す
+    let from_outside = engine.clone();
+    std::thread::spawn(move || {
+        from_outside.add_torrent_bytes("broken".into(), b"not a torrent".to_vec())
+    })
+    .join()
+    .expect("ランタイムの外から足せなかった");
     let rows = wait_for(&engine, "エラーの行", |r| r.iter().any(|x| x.state == "error")).await;
     let bad = rows.iter().find(|x| x.state == "error").unwrap();
     assert!(bad.key.starts_with("pending-") && bad.error.is_some());
