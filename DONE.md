@@ -31,3 +31,8 @@
 - [x] 2026-12-13 インストーラーの子: `installer/torrent-client.nsi`、アプリの `--quit` / `--register` / `--unregister`、`scripts/build.sh` でのビルド、GitHub のリリースへの掲載
   - 入れる、スタート メニュー、関連付けは、実機で確かめた。上書きとアンインストールの確認は、TODO に残した
   - 最初のインストールでは、動いていた試し用の exe が `--quit` を知らない古い版だったので、インストーラーからは終わらせられなかった（利用者がトレイから終わらせた）
+- [x] 2026-12-13 Step 3: `magnet:` と `.torrent` の関連付けを、アプリが `HKCU` に登録する。動いているアプリへ引数を渡す
+  - ブラウザーからの受け渡しは、利用者が実機で問題ないと確かめた
+- [x] 2026-12-13 Step 4: 配布が合法な ISO で通して確かめ、qBittorrent と残った設定を片付ける
+  - qBittorrent 5.3.1 をアンインストールし、`HKCU` の `AppCompatFlags\Layers` の `qbittorrent.exe` = `~ ARM64SAFEEMULATION` を消した（利用者の指示）
+  - qBittorrent の設定とデータのフォルダー（ユーザーの AppData の下の 2 つ）も消した（利用者の指示）
