@@ -36,3 +36,7 @@
 - [x] 2026-12-13 Step 4: 配布が合法な ISO で通して確かめ、qBittorrent と残った設定を片付ける
   - qBittorrent 5.3.1 をアンインストールし、`HKCU` の `AppCompatFlags\Layers` の `qbittorrent.exe` = `~ ARM64SAFEEMULATION` を消した（利用者の指示）
   - qBittorrent の設定とデータのフォルダー（ユーザーの AppData の下の 2 つ）も消した（利用者の指示）
+- [x] 2026-12-13 デザインの子: デザインの案をいくつか作って、利用者に見せる
+  - 3 案（A: 表を磨く、B: カードで並べる、C: サイドバーで分ける）。利用者の決定は「構成は A、色味は C」
+- [x] 2026-12-13 デザインの子: 選ばれた案を実装する
+  - `ui/index.html`・`ui/style.css`・`ui/app.js`。本体は変えていない。実機のアプリでの確認は、TODO に残した

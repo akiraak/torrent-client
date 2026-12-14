@@ -1,30 +1,43 @@
+/* 色は、Windows の明るい / 暗いの設定に合わせる。目立たせる色は、どちらも琥珀色。 */
 :root {
   color-scheme: light dark;
   --bg: #ffffff;
-  --fg: #1b1b1b;
-  --muted: #666a70;
-  --line: #d9dce1;
-  --row-hover: #f3f5f8;
-  --accent: #2060a0;
-  --accent-fg: #ffffff;
+  --panel: #f6f7f8;
+  --fg: #1b1d21;
+  --muted: #5c6370;
+  --line: #dfe2e6;
+  --line-soft: #eceef1;
+  --row-hover: #f6f7f8;
+  --accent: #f0a340;      /* 塗り（ボタン、進み具合の棒） */
+  --accent-fg: #1a1206;   /* 塗りの上の文字 */
+  --accent-line: #b06f0c; /* 枠やフォーカスの線 */
   --bar-bg: #e4e7ec;
+  --bar-idle: #8a919c;
   --danger: #b3261e;
-  --warn: #9a5b00;
-  --ok: #1f7a3d;
+  --danger-line: #e3b5b1;
+  --danger-bg: #fbe9e7;
+  --ok: #1a7a3e;
+  --ok-bg: #e2f3e8;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1e1f22;
-    --fg: #e6e6e6;
-    --muted: #9aa0a8;
-    --line: #3a3d42;
-    --row-hover: #2a2c30;
-    --accent: #6aa9e8;
-    --accent-fg: #10151b;
-    --bar-bg: #3a3d42;
+    --bg: #121416;
+    --panel: #191c1f;
+    --fg: #eceef0;
+    --muted: #9aa3ad;
+    --line: #3a4047;
+    --line-soft: #2a2e33;
+    --row-hover: #191c1f;
+    --accent: #f0a340;
+    --accent-fg: #1a1206;
+    --accent-line: #f0a340;
+    --bar-bg: #2a2e33;
+    --bar-idle: #9aa3ad;
     --danger: #f2867f;
-    --warn: #e0a84a;
+    --danger-line: #5a3532;
+    --danger-bg: #3a2220;
     --ok: #6fcf8e;
+    --ok-bg: #1d3327;
   }
 }
 
@@ -41,54 +54,71 @@ body {
 
 button, input { font: inherit; color: inherit; }
 button {
-  padding: 4px 12px;
+  height: 30px;
+  padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   cursor: pointer;
   white-space: nowrap;
 }
 button:hover:not(:disabled) { background: var(--row-hover); }
 button:disabled { opacity: 0.45; cursor: default; }
-button[type="submit"], #files-ok, #settings-ok {
-  background: var(--accent);
+button.primary {
   border-color: var(--accent);
+  background: var(--accent);
   color: var(--accent-fg);
+  font-weight: 600;
 }
-button[type="submit"]:hover, #files-ok:hover, #settings-ok:hover { filter: brightness(1.1); background: var(--accent); }
-button.danger { border-color: var(--danger); color: var(--danger); }
+button.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+button.danger { border-color: var(--danger-line); color: var(--danger); }
+button.danger:hover:not(:disabled) { background: var(--danger-bg); }
+button.icon {
+  width: 36px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
 input[type="text"] {
-  padding: 4px 8px;
+  height: 36px;
+  padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: 4px;
-  background: transparent;
+  border-radius: 6px;
+  background: var(--panel);
   min-width: 0;
 }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input[type="checkbox"] { accent-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 1px; }
 
 header {
   display: flex;
   gap: 8px;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--line);
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line-soft);
 }
+header button { height: 36px; }
+header button.primary { padding: 0 18px; }
 #add-form { display: flex; gap: 8px; flex: 1; min-width: 0; }
 #magnet { flex: 1; }
 
-main { flex: 1; overflow: auto; }
-body.dragging main { outline: 2px dashed var(--accent); outline-offset: -6px; }
+main { flex: 1; overflow: auto; padding: 0 8px; }
+body.dragging main { outline: 2px dashed var(--accent-line); outline-offset: -6px; }
 
 table { width: 100%; border-collapse: collapse; }
+#list { min-width: 860px; }
 #list th, #list td {
-  padding: 6px 10px;
-  border-bottom: 1px solid var(--line);
+  padding: 12px;
+  border-bottom: 1px solid var(--line-soft);
   text-align: left;
-  white-space: nowrap;
   vertical-align: middle;
+  white-space: nowrap;
 }
 #list thead th {
   position: sticky;
   top: 0;
+  padding: 10px 12px;
   background: var(--bg);
   color: var(--muted);
   font-weight: 600;
@@ -96,53 +126,61 @@ table { width: 100%; border-collapse: collapse; }
   z-index: 1;
 }
 #list tbody tr:hover { background: var(--row-hover); }
-#list td.name {
+#list tbody th.name {
+  font-weight: 500;
   white-space: normal;
   overflow-wrap: anywhere;
-  width: 100%;
-  min-width: 180px;
+  min-width: 200px;
 }
-.num { text-align: right !important; font-variant-numeric: tabular-nums; }
-td.error-text { color: var(--danger); font-size: 12px; white-space: normal; }
+#list .name { width: 100%; }
+#list .num, #list .date { font-variant-numeric: tabular-nums; }
+#list .num { text-align: right; }
+#list td.date { color: var(--muted); }
+#list .status { min-width: 240px; }
+#list th.actions { text-align: right; }
+#list tr.row-missing th.name, #list tr.row-missing td.num { color: var(--muted); }
 
+/* 「状態」の列 */
 .bar {
-  position: relative;
-  width: 120px;
-  height: 16px;
+  height: 6px;
   border-radius: 3px;
   background: var(--bar-bg);
   overflow: hidden;
+  margin-bottom: 5px;
 }
 .bar > span { display: block; height: 100%; background: var(--accent); }
-.bar > em {
-  position: absolute;
-  inset: 0;
-  text-align: center;
-  font-style: normal;
-  font-size: 11px;
-  line-height: 16px;
+.bar-paused > span, .bar-checking > span { background: var(--bar-idle); }
+.status-line {
+  font-size: 12px;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
-  color: var(--fg);
-  mix-blend-mode: difference;
-  filter: invert(1) grayscale(1) contrast(9);
 }
+.status-line.error-text {
+  margin-top: 4px;
+  color: var(--danger);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 320px;
+}
+.chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.chip-ok { background: var(--ok-bg); color: var(--ok); }
+.chip-danger { background: var(--danger-bg); color: var(--danger); }
 
-.state-completed { color: var(--ok); }
-.state-missing, .state-error { color: var(--danger); }
-.state-paused { color: var(--warn); }
-.state-resolving, .state-checking { color: var(--muted); }
+td.actions > div { display: flex; gap: 6px; justify-content: flex-end; }
 
-td.actions { display: flex; gap: 4px; }
-td.actions button { padding: 2px 8px; font-size: 13px; }
-
-#empty { padding: 40px 16px; text-align: center; color: var(--muted); }
+#empty { padding: 56px 16px; text-align: center; color: var(--muted); }
 
 footer {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  padding: 6px 12px;
-  border-top: 1px solid var(--line);
+  padding: 10px 20px;
+  border-top: 1px solid var(--line-soft);
   color: var(--muted);
   font-size: 12px;
 }
@@ -152,27 +190,30 @@ footer {
 dialog {
   width: min(640px, calc(100vw - 40px));
   max-height: calc(100vh - 40px);
-  padding: 16px 20px;
+  padding: 20px 24px;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--bg);
+  border-radius: 10px;
+  background: var(--panel);
   color: var(--fg);
 }
-dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
-dialog h2 { margin: 0 0 10px; font-size: 16px; overflow-wrap: anywhere; }
+dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+dialog h2 { margin: 0 0 12px; font-size: 16px; overflow-wrap: anywhere; }
 dialog p { margin: 6px 0; overflow-wrap: anywhere; }
-dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 16px 0 0; padding: 0; }
-dialog label { display: block; margin-top: 10px; }
-.field { display: flex; gap: 8px; margin-top: 4px; }
+dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 20px 0 0; padding: 0; }
+dialog menu button { height: 34px; padding: 0 16px; }
+dialog label { display: block; margin-top: 14px; }
+dialog input[type="text"] { background: var(--bg); }
+.field { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .field input { flex: 1; }
+.field button { height: 36px; }
 .hint { color: var(--muted); font-size: 12px; }
 .hint.warn { color: var(--danger); }
 
-#files-tools { display: flex; gap: 8px; margin-bottom: 8px; }
-#files-scroll { max-height: 50vh; overflow: auto; border: 1px solid var(--line); border-radius: 4px; }
-#files td { padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+#files-tools { display: flex; gap: 8px; margin-bottom: 10px; }
+#files-scroll { max-height: 50vh; overflow: auto; border: 1px solid var(--line-soft); border-radius: 6px; background: var(--bg); }
+#files td { padding: 6px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
 #files tr:last-child td { border-bottom: none; }
 #files td.path { width: 100%; overflow-wrap: anywhere; }
 #files td.path label { margin: 0; display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
 #files td.size { white-space: nowrap; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
-#files button { padding: 1px 8px; font-size: 13px; }
+#files button { height: 26px; padding: 0 10px; font-size: 13px; }

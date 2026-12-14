@@ -39,11 +39,12 @@ function formatEta(secs) {
   return `${Math.floor(h / 24)} 日`;
 }
 
-function formatDate(unixSecs) {
+function formatDate(unixSecs, full = false) {
   if (!unixSecs) return "";
   const d = new Date(unixSecs * 1000);
   const p = (x) => String(x).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  const md = `${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  return full || d.getFullYear() !== new Date().getFullYear() ? `${d.getFullYear()}/${md}` : md;
 }
 
 let messageTimer = null;
@@ -83,11 +84,11 @@ const rowNodes = new Map(); // key -> { tr, cells, sig }
 
 function actionButtons(row) {
   const buttons = [];
-  const add = (label, handler, title) =>
-    buttons.push(el("button", { type: "button", text: label, title: title || "", onclick: handler }));
+  const add = (label, handler, title, cls) =>
+    buttons.push(el("button", { type: "button", text: label, title: title || "", class: cls || "", onclick: handler }));
   const pending = row.key.startsWith("pending-");
   if (row.state === "completed") {
-    add("再生", () => play(row), "設定のアプリで開く");
+    add("再生", () => play(row), "設定のアプリで開く", "primary");
   }
   if (row.state === "downloading" || row.state === "checking") {
     if (!pending) add("一時停止", () => call("pause", { key: row.key }).then(refresh));
@@ -99,51 +100,71 @@ function actionButtons(row) {
     add("ファイル", () => openFiles(row), "落とすファイルを選ぶ");
     add("保存先", () => call("open_folder", { key: row.key }), "保存先を開く");
   }
-  add("削除", () => openDelete(row));
+  // ファイルが無い行は、一覧から外すことしかできない
+  add(row.state === "missing" ? "一覧から外す" : "削除", () => openDelete(row), "", "danger");
   return buttons;
+}
+
+// 「状態」の列。途中のものは進み具合の棒と 1 行の説明、終わったものは札で出す。
+function statusContent(row) {
+  const label = STATE_LABEL[row.state] || row.state;
+  const pct = row.total_bytes ? Math.floor((row.progress_bytes / row.total_bytes) * 1000) / 10 : 0;
+  const bar = () =>
+    el("div", { class: `bar bar-${row.state}` }, [el("span", { style: `width:${pct}%` })]);
+  const line = (text, cls) => el("div", { class: `status-line ${cls || ""}`, text });
+  switch (row.state) {
+    case "downloading": {
+      const parts = [`${pct.toFixed(1)}%`, `${formatBytes(row.down_bps)}/s`];
+      const eta = formatEta(row.eta_secs);
+      if (eta) parts.push(`残り ${eta}`);
+      const l = line(parts.join(" ・ "));
+      l.title = `ダウンロード ${formatBytes(row.down_bps)}/s、アップロード ${formatBytes(row.up_bps)}/s`;
+      return [bar(), l];
+    }
+    case "checking":
+      return [bar(), line(`${label} ・ ${pct.toFixed(1)}%`)];
+    case "paused":
+      return [bar(), line(`${pct.toFixed(1)}% ・ ${label}`)];
+    case "resolving":
+      return [line(`${label}…`)];
+    case "completed":
+      return [el("span", { class: "chip chip-ok", text: label })];
+    case "error":
+      return [
+        el("span", { class: "chip chip-danger", text: label }),
+        ...(row.error ? [line(row.error, "error-text")] : []),
+      ];
+    default:
+      return [el("span", { class: "chip chip-danger", text: label })];
+  }
 }
 
 function renderRow(row) {
   let node = rowNodes.get(row.key);
   if (!node) {
     const cells = {
-      name: el("td", { class: "name" }),
+      name: el("th", { class: "name", scope: "row" }),
       size: el("td", { class: "num" }),
-      progress: el("td", { class: "progress" }),
-      speed: el("td", { class: "num" }),
-      eta: el("td", { class: "num" }),
-      completed: el("td"),
-      state: el("td"),
-      actions: el("td", { class: "actions" }),
+      status: el("td", { class: "status" }),
+      completed: el("td", { class: "date" }),
+      actions: el("td", { class: "actions" }, [el("div")]),
     };
     node = { tr: el("tr", {}, Object.values(cells)), cells, sig: "" };
     rowNodes.set(row.key, node);
   }
   const c = node.cells;
   c.name.textContent = row.name;
-  c.name.title = row.error || "";
   c.size.textContent = row.total_bytes ? formatBytes(row.total_bytes) : "";
-
-  const pct = row.total_bytes ? Math.floor((row.progress_bytes / row.total_bytes) * 1000) / 10 : 0;
-  const showBar = row.total_bytes > 0 && row.state !== "completed" && row.state !== "missing";
-  c.progress.replaceChildren(
-    ...(showBar
-      ? [el("div", { class: "bar" }, [el("span", { style: `width:${pct}%` }), el("em", { text: `${pct.toFixed(1)}%` })])]
-      : [])
-  );
-  c.speed.textContent =
-    row.state === "downloading" ? `↓ ${formatBytes(row.down_bps)}/s  ↑ ${formatBytes(row.up_bps)}/s` : "";
-  c.eta.textContent = row.state === "downloading" ? formatEta(row.eta_secs) : "";
+  c.status.replaceChildren(...statusContent(row));
   c.completed.textContent = formatDate(row.completed_at);
-  c.state.textContent = STATE_LABEL[row.state] || row.state;
-  c.state.className = `state-${row.state}`;
-  if (row.state === "error" && row.error) c.state.title = row.error;
+  c.completed.title = formatDate(row.completed_at, true);
+  node.tr.className = `row-${row.state}`;
 
   // ボタンは、状態が変わったときだけ作り直す（押している最中に消えないように）
   const sig = `${row.state}|${row.file_count}`;
   if (sig !== node.sig) {
     node.sig = sig;
-    c.actions.replaceChildren(...actionButtons(row));
+    c.actions.firstChild.replaceChildren(...actionButtons(row));
   }
   return node.tr;
 }
@@ -165,9 +186,10 @@ function render() {
   $("list").hidden = rows.length === 0;
 
   const onDisk = rows.reduce((sum, r) => sum + r.progress_bytes, 0);
-  const done = rows.filter((r) => r.state === "completed").length;
+  const done = rows.filter((r) => r.state === "completed");
+  const doneBytes = done.reduce((sum, r) => sum + r.progress_bytes, 0);
   $("summary").textContent = rows.length
-    ? `${rows.length} 件（完了 ${done} 件） / ディスクの上の合計 ${formatBytes(onDisk)}`
+    ? `${rows.length} 件（完了 ${done.length} 件、${formatBytes(doneBytes)}） ・ ディスクの上の合計 ${formatBytes(onDisk)}`
     : "";
 }
 
