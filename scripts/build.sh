@@ -1,24 +1,35 @@
 #!/usr/bin/env bash
-# WSL から、Windows の Arm64 向けの exe をビルドする。
+# WSL から、Windows の Arm64 向けの exe と、インストーラーをビルドする。
 #
 #   scripts/build.sh            ビルドだけ
-#   scripts/build.sh <写し先>   ビルドして、exe を写し先のフォルダーに写す（WSL から見たパス）
+#   scripts/build.sh <写し先>   ビルドして、インストーラーを写し先のフォルダーに写す（WSL から見たパス）
+#
+# できるもの（どちらも src-tauri/target/aarch64-pc-windows-msvc/release/ の下）:
+#   torrent-client.exe          アプリの本体
+#   torrent-client-setup.exe    インストーラー（NSIS。`makensis` が要る: apt の nsis）
 #
 # 写し先は PC ごとの値なので、ここには書かない。引数か、環境変数 TORRENT_CLIENT_DEST で渡す。
-# 動いている exe は上書きできないので、先にトレイの「終了」で止めておく。
+# インストーラーは、動いているアプリを自分で終わらせてから上書きする。
 set -euo pipefail
 
 cd "$(dirname "$0")/../src-tauri"
 export PATH="$HOME/.cargo/bin:$PATH"
 
 target=aarch64-pc-windows-msvc
+# 配る exe に、ビルドした PC のパス（ホームのフォルダー）を残さない
+export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=~"
 cargo xwin build --release --target "$target"
 exe="target/$target/release/torrent-client.exe"
 echo "できた: src-tauri/$exe"
 
+version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+setup="target/$target/release/torrent-client-setup.exe"
+makensis -V2 -DVERSION="$version" -DEXE="$PWD/$exe" -DOUT="$PWD/$setup" ../installer/torrent-client.nsi
+echo "できた: src-tauri/$setup"
+
 dest="${1:-${TORRENT_CLIENT_DEST:-}}"
 if [ -n "$dest" ]; then
   mkdir -p "$dest"
-  cp "$exe" "$dest/"
-  echo "写した: $dest/torrent-client.exe"
+  cp "$setup" "$dest/"
+  echo "写した: $dest/torrent-client-setup.exe"
 fi

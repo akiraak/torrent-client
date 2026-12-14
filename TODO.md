@@ -14,6 +14,9 @@
   - [~] Step 3: `magnet:` と `.torrent` の関連付けを、アプリが `HKCU` に登録する。動いているアプリへ引数を渡す（exe は 1 つだけ動かす）
     - 2026-12-13: 登録と解除（`src-tauri/src/assoc.rs`）、設定の画面のボタン、動いているアプリへの受け渡し（`tauri-plugin-single-instance`）を書いた。登録と解除は、試験の exe を Windows で動かして確かめた（`HKCU` の試験用の場所に書いて消す）。受け渡しは、2 つ目の exe を引数つきで開いて、1 つ目の一覧に出るのを確かめた
     - [ ] Windows の実機で、設定の「登録」を押し、ブラウザーの magnet のリンクと `.torrent` のファイルからアプリに渡ることを確かめる（利用者の `HKCU` に書くので、押すのは利用者）
+  - [~] インストーラーを作る（2026-12-13、利用者が追加。決定と作りは、設計のプランの「インストーラー」）
+    - 2026-12-13: `installer/torrent-client.nsi` と、アプリの `--quit` / `--register` / `--unregister` を書いた。`scripts/build.sh` で `torrent-client-setup.exe` ができる
+    - [ ] インストーラーを Windows の実機で動かして確かめる（入れる、スタート メニューから開く、関連付け、上書きで入れ直す、アンインストール）
   - [~] Step 4: Ubuntu の ISO で通して確かめ、qBittorrent と残った設定を片付ける
     - 2026-12-13: 通しの確認は済み（Debian の小さな ISO を使った。SHA256 が公式の値と一致）
     - [ ] qBittorrent の本体と、`HKCU` の `AppCompatFlags\Layers` の `qbittorrent.exe` の設定を片付ける（消してよいかは利用者が決める）

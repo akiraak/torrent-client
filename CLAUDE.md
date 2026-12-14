@@ -17,11 +17,12 @@ Arm64 の Windows の PC で使う、自分用の BitTorrent のダウンロー�
 - **保存先**: Windows のユーザーの「ダウンロード」。設定で変えられる
 - **受け渡し**: `magnet:` と `.torrent` の関連付けを、設定のボタンでアプリ自身が `HKCU` に登録する。開いたら、確認なしですぐ落とし始める。exe は 1 つだけ動かす
 - **常駐**: 窓を閉じてもトレイに残って続ける。サインインのときに自動では立ち上げない
-- **ビルド**: WSL から `cargo-xwin` で Windows の Arm64 向けに作る。インストーラーは作らない
+- **ビルド**: WSL から `cargo-xwin` で Windows の Arm64 向けに作る。インストーラー（NSIS）も WSL から作る（2026-12-13 に、作ることに変えた）
+- **置き方**: インストーラーが、管理者の権限なしでユーザーのフォルダーに入れ、関連付けを登録する。アンインストールでは、アプリのデータと落としたファイルを残す
 
 2026-12-09 の調査のときの案（WSL の常駐、`python3-libtorrent`、ブラウザーの画面）は、やめた。調べた内容は `docs/plans/build-torrent-client.md` に残してある。
 
-いまの状態（2026-12-13）: 本体（`src-tauri/`）と画面（`ui/`）がある。ビルドは `scripts/build.sh`（Tauri の CLI と Node は使わない）、試験は `cd src-tauri && cargo test`（関連付けの試験は Windows だけ。`cargo xwin test --no-run --target aarch64-pc-windows-msvc` で作った exe を Windows で動かす）。関連付け（Step 3）は書いた。Windows の実機で、追加から完了、再生、削除までを通して確かめた。残りは、関連付けの登録とトレイのメニューの確認（利用者が押す）と、qBittorrent の片付け。
+いまの状態（2026-12-13）: 本体（`src-tauri/`）と画面（`ui/`）がある。ビルドは `scripts/build.sh`（Tauri の CLI と Node は使わない）、試験は `cd src-tauri && cargo test`（関連付けの試験は Windows だけ。`cargo xwin test --no-run --target aarch64-pc-windows-msvc` で作った exe を Windows で動かす）。関連付け（Step 3）は書いた。Windows の実機で、追加から完了、再生、削除までを通して確かめた。インストーラー（`installer/torrent-client.nsi`）は作れるが、実機では動かしていない。残りは、インストーラーとトレイのメニューの確認（利用者が動かす）と、qBittorrent の片付け。
 
 公開しない情報（PC の名前、ほかの非公開のプロジェクトとの関係）は、`CLAUDE.local.md` に書く。git に入れないので、PC ごとに置く。
 

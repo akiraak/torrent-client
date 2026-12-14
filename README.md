@@ -10,13 +10,21 @@ Windows の Arm64 でそのまま動く exe が 1 個。Tauri 2 の本体（Rust
 
 いまできること: 追加（magnet、`.torrent`）、一覧、一時停止 / 再開、再生、ファイルの選択、保存先を開く、削除、設定、トレイへの常駐。`magnet:` と `.torrent` の関連付けは、設定の画面の「登録」で、アプリが `HKCU` に書く（「解除」で消す）。
 
+## インストール
+
+[Releases](https://github.com/akiraak/torrent-client/releases) から `torrent-client-setup.exe` を落として開く。Arm64 の Windows 11 用。管理者の権限は要らない。署名をしていないので、Windows の警告（SmartScreen）が出たら「詳細情報」から実行する。
+
+インストーラーは、アプリをユーザーのフォルダーに入れ、スタート メニューにショートカットを作り、`magnet:` と `.torrent` の関連付けを登録する。アンインストールは、Windows の設定の「インストールされているアプリ」から。アプリのデータ（一覧、設定）と落としたファイルは残る。
+
+リリースの作り方: `scripts/build.sh` でインストーラーを作り、`gh release create v<版> src-tauri/target/aarch64-pc-windows-msvc/release/torrent-client-setup.exe` で載せる。
+
 ## ビルド
 
-WSL（Linux）から、Windows の Arm64 向けにビルドする。要るもの: Rust（ビルド先 `aarch64-pc-windows-msvc`）、`cargo-xwin`、`clang`、`lld`、`llvm`（`llvm-rc`）。Tauri の CLI と Node は使わない。
+WSL（Linux）から、Windows の Arm64 向けにビルドする。要るもの: Rust（ビルド先 `aarch64-pc-windows-msvc`）、`cargo-xwin`、`clang`、`lld`、`llvm`（`llvm-rc`）、`nsis`（インストーラーを作る `makensis`）。Tauri の CLI と Node は使わない。
 
 ```
-scripts/build.sh              # ビルドだけ。できる exe は src-tauri/target/aarch64-pc-windows-msvc/release/
-scripts/build.sh <写し先>     # ビルドして、exe を写し先のフォルダーに写す
+scripts/build.sh              # ビルドだけ。できるものは src-tauri/target/aarch64-pc-windows-msvc/release/ の下
+scripts/build.sh <写し先>     # ビルドして、インストーラーを写し先のフォルダーに写す
 ```
 
 ## 試験

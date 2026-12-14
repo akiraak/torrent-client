@@ -54,15 +54,50 @@ fn add_from_args(app: &AppHandle, args: impl IntoIterator<Item = String>) {
     }
 }
 
+/// インストーラーが使う引数。窓を出さずに、関連付けを登録 / 解除して終わる。
+fn run_setup_flag(flag: &str) -> Option<i32> {
+    #[cfg(windows)]
+    {
+        let result = match flag {
+            "--register" => std::env::current_exe()
+                .and_then(|exe| assoc::Assoc::user().register(&exe)),
+            "--unregister" => assoc::Assoc::user().unregister(),
+            _ => return None,
+        };
+        assoc::notify_shell();
+        Some(if result.is_ok() { 0 } else { 1 })
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = flag;
+        None
+    }
+}
+
 fn main() {
+    let first_arg = std::env::args().nth(1).unwrap_or_default();
+    if let Some(code) = run_setup_flag(&first_arg) {
+        std::process::exit(code);
+    }
+    // `--quit`: 動いているアプリを終わらせる（インストーラーが、上書きの前に使う）。動いていなければ、何もしないで終わる
+    let quit_only = first_arg == "--quit";
+
     tauri::Builder::default()
         // 最初に登録する。すでに動いていたら、引数を動いているほうに渡して、こちらは終わる
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            if argv.get(1).is_some_and(|a| a == "--quit") {
+                quit(app);
+                return;
+            }
             add_from_args(app, argv.into_iter().skip(1));
             show_main_window(app);
         }))
         .plugin(tauri_plugin_dialog::init())
-        .setup(|app| {
+        .setup(move |app| {
+            if quit_only {
+                // ここに来るのは、ほかに動いているアプリが無いとき
+                std::process::exit(0);
+            }
             let data_dir = app.path().app_data_dir()?;
             let default_download_dir = app.path().download_dir()?;
             let settings = Settings::load(&data_dir);
