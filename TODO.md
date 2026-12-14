@@ -7,16 +7,15 @@
   - 2026-12-12: 別のプロジェクトの TODO から、このリポジトリに移した
   - 残っているもの: qBittorrent の本体と、`HKCU` の `AppCompatFlags\Layers` の `qbittorrent.exe` = `~ ARM64SAFEEMULATION`（効かなかった設定）。アプリができたら、関連付けの置き換えと合わせて片付ける
   - 2026-12-12: Step 1（作りを決める）が完了。Tauri + librqbit の、Windows の Arm64 の exe にする。設計は [design-app.md](docs/plans/design-app.md)
-  - [~] Step 2: Tauri + librqbit の exe を作る
-    - 2026-12-12: 本体（`src-tauri/`）と画面（`ui/`）を書いた。WSL からのビルド（`scripts/build.sh`）、エンジンの試験（`cargo test`、同じ PC の中だけでやりとりする）が通る。Windows の Arm64 で、窓が出ること、窓を閉じてもプロセスが残ること、VLC の自動検出を確かめた
-    - 2026-12-13: Windows の実機で、行のある状態の画面と操作を確かめた（くわしくは設計のプランの「実機で確かめたこと」）
-    - [ ] トレイのメニュー（開く・終了）を、Windows の実機で確かめる（外から押せないので、利用者が押す）
+  - 2026-12-13: Step 2（Tauri + librqbit の exe を作る）が完了
   - [~] Step 3: `magnet:` と `.torrent` の関連付けを、アプリが `HKCU` に登録する。動いているアプリへ引数を渡す（exe は 1 つだけ動かす）
     - 2026-12-13: 登録と解除（`src-tauri/src/assoc.rs`）、設定の画面のボタン、動いているアプリへの受け渡し（`tauri-plugin-single-instance`）を書いた。登録と解除は、試験の exe を Windows で動かして確かめた（`HKCU` の試験用の場所に書いて消す）。受け渡しは、2 つ目の exe を引数つきで開いて、1 つ目の一覧に出るのを確かめた
-    - [ ] Windows の実機で、設定の「登録」を押し、ブラウザーの magnet のリンクと `.torrent` のファイルからアプリに渡ることを確かめる（利用者の `HKCU` に書くので、押すのは利用者）
+    - 2026-12-13: 利用者が登録した（設定の「登録」と、インストーラー）。レジストリで、`magnet` と `.torrent` がインストールした exe を指すこと、Windows の「既定のアプリ」の magnet の選択がこのアプリになっていることを確かめた
+    - [ ] ブラウザーの magnet のリンクと `.torrent` のファイルから、アプリに渡って落とし始めることを確かめる（利用者が開く）
   - [~] インストーラーを作る（2026-12-13、利用者が追加。決定と作りは、設計のプランの「インストーラー」）
     - 2026-12-13: `installer/torrent-client.nsi` と、アプリの `--quit` / `--register` / `--unregister` を書いた。`scripts/build.sh` で `torrent-client-setup.exe` ができる
-    - [ ] インストーラーを Windows の実機で動かして確かめる（入れる、スタート メニューから開く、関連付け、上書きで入れ直す、アンインストール）
+    - 2026-12-13: GitHub のリリース v0.1.0（プレリリース）にインストーラーを載せた。利用者が実機で入れた。アプリ、アンインストーラー、スタート メニューのショートカット、`Uninstall` の登録、関連付けができ、入れたほうのアプリが動いているのを確かめた
+    - [ ] 上書きでの入れ直し（動いているアプリを `--quit` で終わらせる動き）と、アンインストールを、実機で確かめる。済んだら、リリースを通常のリリースに切り替える
   - [~] Step 4: Ubuntu の ISO で通して確かめ、qBittorrent と残った設定を片付ける
     - 2026-12-13: 通しの確認は済み（Debian の小さな ISO を使った。SHA256 が公式の値と一致）
     - [ ] qBittorrent の本体と、`HKCU` の `AppCompatFlags\Layers` の `qbittorrent.exe` の設定を片付ける（消してよいかは利用者が決める）
