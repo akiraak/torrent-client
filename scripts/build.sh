@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# WSL から、Windows の Arm64 向けの exe と、インストーラーをビルドする。
+# WSL から、Windows 向けの exe と、インストーラーをビルドする。既定は Arm64 向け。
 #
 #   scripts/build.sh            ビルドだけ
 #   scripts/build.sh <写し先>   ビルドして、インストーラーを写し先のフォルダーに写す（WSL から見たパス）
 #
-# できるもの（どちらも src-tauri/target/aarch64-pc-windows-msvc/release/ の下）:
+# x64 の Windows 向けに作るときは、環境変数でビルド先を渡す:
+#   TORRENT_CLIENT_TARGET=x86_64-pc-windows-msvc scripts/build.sh
+#
+# できるもの（どちらも src-tauri/target/<ビルド先>/release/ の下）:
 #   torrent-client.exe          アプリの本体
 #   torrent-client-setup.exe    インストーラー（NSIS。`makensis` が要る: apt の nsis）
 #
@@ -15,7 +18,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../src-tauri"
 export PATH="$HOME/.cargo/bin:$PATH"
 
-target=aarch64-pc-windows-msvc
+target="${TORRENT_CLIENT_TARGET:-aarch64-pc-windows-msvc}"
 # 配る exe に、ビルドした PC のパス（ホームのフォルダー）を残さない
 export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=~"
 cargo xwin build --release --target "$target"

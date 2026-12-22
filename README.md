@@ -27,6 +27,12 @@ scripts/build.sh              # ビルドだけ。できるものは src-tauri/t
 scripts/build.sh <写し先>     # ビルドして、インストーラーを写し先のフォルダーに写す
 ```
 
+x64 の Windows 向けに作るときは、ビルド先を環境変数で渡す（Rust のビルド先 `x86_64-pc-windows-msvc` が要る）。リリースに載せているのは Arm64 向けだけ。
+
+```
+TORRENT_CLIENT_TARGET=x86_64-pc-windows-msvc scripts/build.sh
+```
+
 ## 試験
 
 ```

@@ -22,13 +22,13 @@ Arm64 の Windows の PC で使う、自分用の BitTorrent のダウンロー�
 
 2026-12-09 の調査のときの案（WSL の常駐、`python3-libtorrent`、ブラウザーの画面）は、やめた。調べた内容は `docs/plans/build-torrent-client.md` に残してある。
 
-いまの状態（2026-12-13）: 版は 0.2.0。本体（`src-tauri/`）、画面（`ui/`）、インストーラー（`installer/`）がある。ビルドは `scripts/build.sh`（Tauri の CLI と Node は使わない）、試験は `cd src-tauri && cargo test`（関連付けの試験は Windows だけ。`cargo xwin test --no-run --target aarch64-pc-windows-msvc` で作った exe を Windows で動かす）。Arm64 の PC に 0.2.0 を入れて使っている。GitHub のリリースは v0.2.0。残りは、アンインストールの確認。
+いまの状態（2026-12-13）: 版は 0.2.0。本体（`src-tauri/`）、画面（`ui/`）、インストーラー（`installer/`）がある。ビルドは `scripts/build.sh`（Tauri の CLI と Node は使わない）、試験は `cd src-tauri && cargo test`（関連付けの試験は Windows だけ。`cargo xwin test --no-run --target aarch64-pc-windows-msvc` で作った exe を Windows で動かす）。Arm64 の PC に 0.2.0 を入れて使っている。GitHub のリリースは v0.2.0。残りは、アンインストールの確認。 2026-12-22 に、x64 の Windows 向けにも作れるようにした（`TORRENT_CLIENT_TARGET=x86_64-pc-windows-msvc scripts/build.sh`）。x64 のほうの PC にも 0.2.0 を入れてある。
 
 公開しない情報（PC の名前、ほかの非公開のプロジェクトとの関係）は、`CLAUDE.local.md` に書く。git に入れないので、PC ごとに置く。
 
 ## 実行環境
 
-- クローンを置くのは 2 台の PC（どちらも Windows と WSL2）。アプリを動かすのは、そのうち Arm64 の 1 台の Windows。WSL は、ビルドにだけ使う。
+- クローンを置くのは 2 台の PC（どちらも Windows と WSL2）。アプリをおもに動かすのは、そのうち Arm64 の 1 台の Windows（2026-12-22 から、x64 のもう 1 台にも入れてある）。WSL は、ビルドにだけ使う。
 - 設定、再開用のデータ、落としたファイルは、Windows のユーザーのフォルダーに置く。リポジトリの中には書かない。
 
 ## 守ること
