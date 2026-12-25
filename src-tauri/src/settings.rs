@@ -15,6 +15,9 @@ pub struct Settings {
     /// 初回の、再生に使うアプリの自動検出を済ませたか。
     #[serde(default)]
     pub player_detected: bool,
+    /// VLC で再生するときに、字幕を出すか。既定（項目が無いときも）は、出さない。
+    #[serde(default)]
+    pub player_subtitles: bool,
 }
 
 impl Settings {
@@ -95,5 +98,22 @@ mod tests {
         assert_eq!(s3.download_dir.as_deref(), Some("/somewhere"));
         // 利用者が空にしたあとは、もう自動では入れ直さない
         assert_eq!(s3.player_exe, None);
+    }
+
+    #[test]
+    fn subtitles_are_off_unless_saved_on() {
+        let tmp = tempfile::tempdir().unwrap();
+        // 項目が無い、前の版の settings.json
+        std::fs::write(
+            tmp.path().join("settings.json"),
+            br#"{"download_dir":null,"player_exe":null,"player_detected":true}"#,
+        )
+        .unwrap();
+        let mut s = Settings::load(tmp.path());
+        assert!(!s.player_subtitles);
+
+        s.player_subtitles = true;
+        s.save(tmp.path()).unwrap();
+        assert!(Settings::load(tmp.path()).player_subtitles);
     }
 }

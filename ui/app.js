@@ -352,8 +352,22 @@ function showSettings(s) {
     ? "このアプリが見つかりません。再生は Windows の既定のアプリで開きます。"
     : "";
   $("player-exe-hint").classList.toggle("warn", s.player_exe_missing);
+  $("player-no-subtitles").checked = s.player_no_subtitles;
+  showSubtitleOption();
   showAssoc(s.assoc);
 }
+
+// 字幕のチェックは、再生に使うアプリが VLC（vlc.exe）のときだけ効く
+function showSubtitleOption() {
+  const name = $("player-exe").value.trim().split(/[\\/]/).pop().toLowerCase();
+  const vlc = name === "vlc.exe";
+  $("player-no-subtitles").disabled = !vlc;
+  $("player-no-subtitles-hint").textContent = vlc
+    ? "字幕を見たいときは、VLC のメニューの「字幕」から選べます。"
+    : "再生に使うアプリが VLC のときだけ使えます。";
+}
+
+$("player-exe").addEventListener("input", showSubtitleOption);
 
 // 関連付け。ボタンは、押したときにすぐ効く（「保存」を待たない）
 function showAssoc(a) {
@@ -392,6 +406,7 @@ $("pick-download-dir").addEventListener("click", async () => {
 $("pick-player-exe").addEventListener("click", async () => {
   const p = await call("pick_exe");
   if (p) $("player-exe").value = p;
+  showSubtitleOption();
 });
 
 $("settings-dialog").addEventListener("close", async () => {
@@ -399,6 +414,7 @@ $("settings-dialog").addEventListener("close", async () => {
   const s = await call("set_settings", {
     downloadDir: $("download-dir").value,
     playerExe: $("player-exe").value,
+    playerNoSubtitles: $("player-no-subtitles").checked,
   });
   if ((s.download_dir || s.default_download_dir) !== s.active_download_dir) {
     showMessage("保存先の変更は、アプリを終了して開き直したあとから使います。", true);

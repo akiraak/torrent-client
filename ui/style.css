@@ -206,6 +206,7 @@ dialog input[type="text"] { background: var(--bg); }
 .field { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .field input { flex: 1; }
 .field button { height: 36px; }
+dialog label.check { margin-top: 8px; cursor: pointer; }
 .hint { color: var(--muted); font-size: 12px; }
 .hint.warn { color: var(--danger); }
 

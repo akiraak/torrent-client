@@ -114,6 +114,25 @@ pub fn open_folder(state: State<'_, AppState>, key: String) -> CmdResult<()> {
     }
 }
 
+/// `exe` が VLC か（ファイル名が `vlc.exe`。大文字と小文字は区別しない）。
+fn is_vlc(exe: &str) -> bool {
+    exe.trim()
+        .rsplit(['\\', '/'])
+        .next()
+        .is_some_and(|name| name.eq_ignore_ascii_case("vlc.exe"))
+}
+
+/// 再生に使うアプリに、ファイルの前に渡すオプション。
+/// VLC で、字幕を出さない設定のときは、字幕のトラックを自動で選ばず、動画の横の字幕のファイルも読まない
+/// （VLC のメニューから字幕を選べば、その回は出せる）。ほかのアプリには何も渡さない。
+fn player_options(exe: &str, subtitles: bool) -> &'static [&'static str] {
+    if is_vlc(exe) && !subtitles {
+        &["--sub-language=none", "--no-sub-autodetect-file"]
+    } else {
+        &[]
+    }
+}
+
 /// 再生する。`index` があればそのファイル、無ければ、ファイルが 1 つならそれを、複数ならフォルダーごと渡す。
 /// 設定のアプリで開けなかったときは、Windows の既定のアプリで開き、その旨を返す。
 #[tauri::command]
@@ -135,9 +154,16 @@ pub fn play(
     if !target.exists() {
         return Err("ファイルが見つからない".into());
     }
-    let player = state.settings.lock().unwrap().player_exe.clone();
+    let (player, subtitles) = {
+        let s = state.settings.lock().unwrap();
+        (s.player_exe.clone(), s.player_subtitles)
+    };
     if let Some(exe) = player.filter(|p| !p.trim().is_empty()) {
-        match Command::new(&exe).arg(&target).spawn() {
+        match Command::new(&exe)
+            .args(player_options(&exe, subtitles))
+            .arg(&target)
+            .spawn()
+        {
             Ok(_) => return Ok(None),
             Err(e) => {
                 open_default(&target)?;
@@ -161,6 +187,8 @@ pub struct SettingsView {
     active_download_dir: String,
     player_exe: String,
     player_exe_missing: bool,
+    /// VLC で再生するときに、字幕を出さないか
+    player_no_subtitles: bool,
     /// 関連付けの状態
     assoc: AssocStatus,
 }
@@ -200,6 +228,7 @@ fn view(state: &AppState) -> SettingsView {
         active_download_dir: state.active_download_dir.to_string_lossy().into_owned(),
         player_exe_missing: !player.is_empty() && !Path::new(&player).is_file(),
         player_exe: player,
+        player_no_subtitles: !s.player_subtitles,
         assoc: assoc_status(),
     }
 }
@@ -215,6 +244,7 @@ pub fn set_settings(
     state: State<'_, AppState>,
     download_dir: String,
     player_exe: String,
+    player_no_subtitles: bool,
 ) -> CmdResult<SettingsView> {
     let download_dir = download_dir.trim();
     if !download_dir.is_empty() && !Path::new(download_dir).is_dir() {
@@ -225,6 +255,7 @@ pub fn set_settings(
         let mut s = state.settings.lock().unwrap();
         s.download_dir = (!download_dir.is_empty()).then(|| download_dir.to_string());
         s.player_exe = (!player_exe.is_empty()).then(|| player_exe.to_string());
+        s.player_subtitles = !player_no_subtitles;
         s.save(&state.data_dir).map_err(err)?;
     }
     Ok(view(&state))
@@ -321,5 +352,39 @@ fn reveal(path: &Path) -> CmdResult<()> {
     #[cfg(not(windows))]
     {
         open_default(path.parent().unwrap_or(path))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const NO_SUBTITLES: &[&str] = &["--sub-language=none", "--no-sub-autodetect-file"];
+
+    #[test]
+    fn vlc_gets_no_subtitle_options_by_default() {
+        for exe in [
+            r"C:\Program Files\VideoLAN\VLC\vlc.exe",
+            r"C:\Program Files\VideoLAN\VLC\VLC.EXE",
+            "C:/Program Files/VideoLAN/VLC/vlc.exe",
+            "vlc.exe",
+            r"  C:\apps\vlc.exe ",
+        ] {
+            assert_eq!(player_options(exe, false), NO_SUBTITLES, "{exe}");
+        }
+    }
+
+    #[test]
+    fn nothing_is_added_when_subtitles_are_on_or_the_app_is_not_vlc() {
+        assert!(player_options(r"C:\Program Files\VideoLAN\VLC\vlc.exe", true).is_empty());
+        for exe in [
+            r"C:\apps\mpv.exe",
+            r"C:\apps\vlc.exe\other.exe",
+            r"C:\apps\notvlc.exe",
+            r"C:\apps\vlc",
+            "",
+        ] {
+            assert!(player_options(exe, false).is_empty(), "{exe}");
+        }
     }
 }
